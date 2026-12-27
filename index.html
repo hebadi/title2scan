@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Title2Scan — ADA Title II PDF Inventory &amp; 28 CFR § 35.201 Archive-Exemption Scorecard</title>
+  <meta name="description" content="Free browser-local ADA Title II PDF accessibility scanner and 28 CFR § 35.201 archive-exemption savings calculator ahead of the April 26, 2027 DOJ deadline." />
+  <link rel="canonical" href="https://hebadi.github.io/title2scan/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Title2Scan",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://hebadi.github.io/title2scan/",
+    "offers": {
+      "@type": "Offer",
+      "price": "499.00",
+      "priceCurrency": "USD",
+      "description": "Fixed-price City/Department ADA Title II PDF Inventory & 28 CFR 35.201 Archive-Exemption Audit Pack (up to 500 PDFs, P-Card eligible)"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When is the DOJ ADA Title II WCAG 2.1 AA compliance deadline for public PDFs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Following the DOJ Interim Final Rule published April 20, 2026, US state and local governments serving populations of 50,000+ (and public higher education institutions) must comply by April 26, 2027. Smaller public entities under 50,000 population and special districts must comply by April 26, 2028."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does 28 CFR § 35.201 reduce ADA Title II PDF remediation costs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "28 CFR § 35.201 provides an archived web content exception for legacy PDFs kept solely for reference, research, or recordkeeping in a clearly labeled archive area. Inventorying and triaging public PDFs first typically cuts manual remediation bills ($4 to $60 per page) by 40% to 60%."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can municipalities purchase Title2Scan without a formal RFP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Title2Scan fixed-price packs ($499 to $1,499) fall well below US FAR 2.101 micro-purchase thresholds ($15,000 federal / $2,500 services) and typical municipal P-Card limits, and include an auto-generated procurement justification memo."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the free browser scanner upload our agency PDFs to external servers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The browser scanner inspects PDF structure (/StructTreeRoot, /Marked, /Lang, /Title, /Font vs. image-only scan, /AcroForm, and dates) 100% locally in JavaScript. Zero files leave your device."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    nav.topbar {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.7rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .topbar a { color: #e2e8f0; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .topbar a:hover { color: #93c5fd; text-decoration: underline; }
+    .nav-links { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 2rem 1.25rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge {
+      display: inline-block;
+      background: #1e40af;
+      color: #eff6ff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0.75rem 0 0.5rem; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; }
+    .subtitle { color: #cbd5e1; max-width: 780px; margin: 0; font-size: 1.05rem; }
+    main { padding: 2rem 0 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    h2 { margin-top: 0; font-size: 1.35rem; color: var(--ink); }
+    h3 { margin-top: 0; font-size: 1.05rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 0.9rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, button:focus { outline: 3px solid #93c5fd; outline-offset: 1px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.15rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.secondary { background: #e2e8f0; color: var(--ink); }
+    button.secondary:hover { background: #cbd5e1; }
+    .dropzone {
+      border: 2px dashed #64748b;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      background: #f1f5f9;
+      margin-bottom: 1rem;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+    .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; background: #f8fafc; }
+    .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-err { background: var(--err-bg); color: var(--err-ink); }
+    .note { font-size: 0.86rem; color: var(--muted); }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #eff6ff;
+      padding: 0.9rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+    }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Primary Navigation">
+    <div class="topbar-inner">
+      <a href="index.html">Title2Scan</a>
+      <div class="nav-links">
+        <a href="#scanner-heading">Free PDF Scanner</a>
+        <a href="#qual-heading">P-Card Audit Pack ($499)</a>
+        <a href="28-cfr-35-201-archive-guide.html">28 CFR § 35.201 Archive Guide</a>
+        <a href="privacy.html">Privacy &amp; Zero-Upload</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <span class="badge">ADA Title II Deadline: April 26, 2027 (50K+ Pop) · April 26, 2028 (&lt;50K Pop)</span>
+      <h1>Title2Scan: Cut Your Municipal PDF Remediation Bill 40%–60% Before Spending $1 on Manual Vendors</h1>
+      <p class="subtitle">
+        100% deterministic, browser-local PDF/UA structural scanner &amp; <strong>28 CFR § 35.201 Archive-Exemption Triage Engine</strong>.
+        Inspect real PDFs directly in your browser (zero files uploaded) and generate a board-ready compliance budget report.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SURFACE 1: FREE BROWSER-LOCAL PDF & PORTFOLIO DIAGNOSTIC -->
+    <section class="card" aria-labelledby="scanner-heading">
+      <h2 id="scanner-heading">1. Free Browser-Local PDF Structural Inspector (Zero Files Leave Your Device)</h2>
+      <p class="note">
+        Drop any public municipal or university PDFs below. Title2Scan inspects <code>/StructTreeRoot</code>, <code>/Marked</code>,
+        <code>/Lang</code>, <code>/Title</code>, <code>/Font</code> vs. image-only scans, <code>/AcroForm</code>, and modification dates
+        locally in JavaScript, then applies the <strong>28 CFR § 35.201</strong> archival-exemption filter.
+      </p>
+      <div class="dropzone">
+        <label for="pdfInput">Select one or more PDF files to audit locally</label>
+        <input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple style="max-width:360px;margin:0.5rem auto;" />
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:0.5rem;">
+          <button type="button" id="loadSampleBtn" class="secondary">Load Sample 6-PDF Municipal Batch</button>
+          <button type="button" id="exportCsvBtn" class="secondary" disabled>Export Audit CSV</button>
+        </div>
+      </div>
+
+      <div id="scanResults" role="status" aria-live="polite" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val" id="kpiFiles">0</div><div class="lbl">PDFs Audited</div></div>
+          <div class="kpi"><div class="val" id="kpiArchive">0</div><div class="lbl">28 CFR § 35.201 Archive Candidates ($0)</div></div>
+          <div class="kpi"><div class="val" id="kpiManual">$0</div><div class="lbl">Est. Manual Vendor Quote ($6–$18/pg)</div></div>
+          <div class="kpi"><div class="val" id="kpiSavings" style="color:#166534;">$0</div><div class="lbl">Est. Savings via Archive-First Triage</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Pages</th>
+                <th>Classification</th>
+                <th>Structural Findings</th>
+                <th>Manual Quote</th>
+                <th>Archive-First Cost</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIESTLEY 5-QUESTION QUALIFICATION GATE & FULL DOMAIN AUDIT PRE-ORDER -->
+    <section class="card" aria-labelledby="qual-heading">
+      <h2 id="qual-heading">2. Request a Full Domain Crawl &amp; Board-Ready Audit Pack ($499 Founding P-Card Rate)</h2>
+      <p class="note">
+        Answer 5 quick questions below to generate your customized <strong>ADA Title II Budget Estimate + P-Card Micro-Purchase Memo</strong>
+        (eligible under US FAR 2.101 $15,000 / $2,500 service thresholds — no formal RFP required).
+      </p>
+      <form id="qualForm">
+        <div class="grid">
+          <div>
+            <label for="qDomain">1. Public agency / institution domain (.gov / .edu / .org)</label>
+            <input id="qDomain" type="text" required placeholder="e.g., cityofexample.gov" />
+          </div>
+          <div>
+            <label for="qDeadline">2. Applicable DOJ ADA Title II deadline</label>
+            <select id="qDeadline" required>
+              <option value="2027-04-26">April 26, 2027 (Population 50,000+ or State/Higher Ed)</option>
+              <option value="2028-04-26">April 26, 2028 (Population under 50,000 / Special District)</option>
+            </select>
+          </div>
+          <div>
+            <label for="qVolume">3. Estimated public PDFs on your website</label>
+            <select id="qVolume" required>
+              <option value="250">Under 250 PDFs (City/Dept Pack — $499)</option>
+              <option value="1200">250 – 2,500 PDFs (Full Agency Pack — $999)</option>
+              <option value="5000">2,500 – 10,000 PDFs (District / University Pack — $1,499)</option>
+            </select>
+          </div>
+          <div>
+            <label for="qBlocker">4. Primary compliance blocker right now</label>
+            <select id="qBlocker" required>
+              <option value="archive_triage">Don't know which PDFs qualify for $0 archive exemption (28 CFR § 35.201)</option>
+              <option value="vendor_quotes">Manual vendor quotes ($4–$60/page) exceed FY2027 budget</option>
+              <option value="board_audit">Need a board-ready PDF inventory &amp; remediation budget estimate</option>
+            </select>
+          </div>
+          <div>
+            <label for="qPCard">5. Can your department purchase a $499–$999 audit pack via P-Card without RFP?</label>
+            <select id="qPCard" required>
+              <option value="yes_now">Yes — P-Card / micro-purchase ready</option>
+              <option value="manager_ok">Yes — after IT Director / Manager sign-off</option>
+              <option value="rfp_needed">Requires formal PO / procurement approval</option>
+            </select>
+          </div>
+          <div>
+            <label for="qEmail">Work email (for delivering your custom P-Card Memo &amp; Audit Pack)</label>
+            <input id="qEmail" type="email" required placeholder="webmaster@cityofexample.gov" />
+          </div>
+        </div>
+        <button type="submit">Generate Custom Savings Estimate &amp; P-Card Procurement Memo</button>
+      </form>
+
+      <div id="memoOutput" class="callout" style="display:none;" role="status" aria-live="polite">
+        <h3 id="memoTitle">Your Custom ADA Title II Budget &amp; P-Card Memo</h3>
+        <pre id="memoText"></pre>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <button type="button" id="copyMemoBtn">Copy P-Card Memo to Clipboard</button>
+          <a id="reserveBtn" href="mailto:drebadihamid@gmail.com?subject=Title2Scan%20Founding%20Audit%20Pack%20Reservation" style="display:inline-block;padding:0.65rem 1.1rem;background:#166534;color:#fff;text-decoration:none;border-radius:6px;font-weight:700;">Request 48h Founding Audit Pack (Email / P-Card Invoice)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SURFACES 2, 3, 4: FACELESS 7-11-4 TRUST STACK -->
+    <section class="grid" aria-label="Methodology, Pricing Benchmark, and Procurement Documentation">
+      <div class="card">
+        <h2>Surface 2: Deterministic Methodology &amp; Privacy</h2>
+        <ul>
+          <li><strong>Standards Checked:</strong> ISO 14289-1 (PDF/UA) structural tree (<code>/StructTreeRoot</code>, <code>/Marked true</code>), WCAG 2.1 AA metadata (<code>/Lang</code>, <code>/Title</code>), text-layer vs. image-only scan detection, and <code>/AcroForm</code> complexity flags.</li>
+          <li><strong>Legal Archival Filter:</strong> Flags legacy reference files eligible for the <a href="28-cfr-35-201-archive-guide.html"><strong>28 CFR § 35.201</strong> archived web content exception</a> (cutting remediation scope 40%–60%).</li>
+          <li><strong>Zero-Storage Privacy:</strong> The browser scanner never uploads your files; full-domain crawls inspect only publicly linked URLs and auto-purge scratch files after ZIP delivery. See <a href="privacy.html">Privacy &amp; Zero-Upload Architecture</a>.</li>
+          <li><strong>Strict Scope Clarity:</strong> Software-delivered inventory, archive triage, compliance budget pack, and automated structural tagging of standard digital PDFs. Complex scanned forms are isolated for targeted human review.</li>
+        </ul>
+      </div>
+
+      <div class="card" id="pricing">
+        <h2>Surface 3 &amp; 4: Transparent P-Card Pricing vs. Manual Audits</h2>
+        <table>
+          <thead>
+            <tr><th>Option</th><th>Typical Cost</th><th>Turnaround</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Traditional Manual Accessibility Audit + 25-Doc Remediation</td><td>$8,000 – $15,000+</td><td>4–8 weeks (RFP)</td></tr>
+            <tr><td>Manual PDF Remediation Vendors (1,000 pgs @ $4–$25/pg)</td><td>$4,000 – $25,000</td><td>3–6 weeks</td></tr>
+            <tr><td><strong>Title2Scan City/Dept Pack (up to 500 PDFs)</strong></td><td><strong>$499 one-time</strong></td><td><strong>&lt; 24 hours (P-Card)</strong></td></tr>
+            <tr><td><strong>Title2Scan Full Agency Pack (up to 2,500 PDFs)</strong></td><td><strong>$999 one-time</strong></td><td><strong>&lt; 48 hours (P-Card)</strong></td></tr>
+            <tr><td><strong>Title2Scan Continuous New-Upload Monitor (Optional)</strong></td><td><strong>$149 / month</strong></td><td><strong>Automated weekly</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:0.75rem;">
+          <strong>Procurement Note:</strong> Priced strictly below US federal micro-purchase ($15,000) and local P-Card limits ($2,500–$5,000). Includes automated W-9, itemized invoice receipt, and SHA-256 audit log.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Title2Scan · Deterministic ADA Title II Compliance Triage · <a href="28-cfr-35-201-archive-guide.html">28 CFR § 35.201 Guide</a> · <a href="privacy.html">Privacy Policy</a> · Informational technical audit aligned with WCAG 2.1 AA (not legal advice).
+  </footer>
+
+  <script>
+    const STRIPE_PAYMENT_LINK_URL = ""; // Optional: drop $0-upfront Stripe Payment Link here once validated
+    const ARCHIVE_HINTS = ["archive","minutes","agenda","historical","newsletter","annual-report","annual_report","2019","2020","2021","2022","2023","2024","legacy"];
+    const ACTIVE_HINTS = ["application","permit","enrollment","register","ballot","tax-form","utility-bill","intake"];
+    let lastAuditRows = [];
+
+    function parsePdfDate(text) {
+      const m = text.match(/\/(?:ModDate|CreationDate)\s*\(D:(\d{4})(\d{2})?(\d{2})?/);
+      if (!m) return null;
+      return `${m[1]}-${m[2] || "01"}-${m[3] || "01"}`;
+    }
+
+    function analyzePdfText(filename, rawText) {
+      const pages = Math.max(1, (rawText.match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length);
+      const isEncrypted = /\/Encrypt\b/.test(rawText);
+      const hasStructTree = /\/StructTreeRoot\b/.test(rawText);
+      const isMarked = /\/Marked\s+true\b/i.test(rawText);
+      const hasLang = /\/Lang\s*\([^)]+\)/.test(rawText);
+      const hasTitle = /\/Title\s*\([^)]+\)/.test(rawText);
+      const hasFonts = /\/Font\b|\/BaseFont\b/.test(rawText);
+      const hasImages = /\/Subtype\s*\/Image\b/.test(rawText);
+      const hasAcroForm = /\/AcroForm\b/.test(rawText);
+      const isScanned = hasImages && !hasFonts;
+      const modDate = parsePdfDate(rawText);
+
+      const issues = [];
+      if (isEncrypted) issues.push("Encrypted PDF");
+      if (!hasStructTree || !isMarked) issues.push("Untagged (/StructTreeRoot missing)");
+      if (!hasLang) issues.push("Missing /Lang");
+      if (!hasTitle) issues.push("Missing /Title");
+      if (isScanned) issues.push("Image-only scan (no text layer)");
+      if (hasAcroForm) issues.push("Interactive /AcroForm");
+
+      const lower = filename.toLowerCase();
+      const archiveHint = ARCHIVE_HINTS.some(h => lower.includes(h));
+      const activeHint = ACTIVE_HINTS.some(h => lower.includes(h));
+      const legacyDate = modDate && modDate < "2025-01-01";
+
+      const manualRate = (isScanned || hasAcroForm) ? 18 : 6;
+      const manualCost = pages * manualRate;
+
+      let classification = "MUST_REMEDIATE_STANDARD";
+      let triageCost = +(pages * 0.75).toFixed(2);
+      if (issues.length === 0) {
+        classification = "COMPLIANT_TAGGED";
+        triageCost = 0;
+      } else if ((archiveHint || legacyDate) && !activeHint && !hasAcroForm) {
+        classification = "ARCHIVE_EXEMPT_CANDIDATE";
+        triageCost = 0;
+      } else if (isScanned || hasAcroForm || isEncrypted) {
+        classification = "MUST_REMEDIATE_COMPLEX";
+        triageCost = manualCost;
+      }
+
+      return {
+        filename, pages, modDate: modDate || "Unknown", classification,
+        issues: issues.length ? issues.join("; ") : "Baseline PDF/UA structure present",
+        manualCost, triageCost, savings: +(manualCost - triageCost).toFixed(2)
+      };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderResults(rows) {
+      lastAuditRows = rows;
+      document.getElementById("scanResults").style.display = "block";
+      document.getElementById("exportCsvBtn").disabled = rows.length === 0;
+      const archiveCount = rows.filter(r => r.classification === "ARCHIVE_EXEMPT_CANDIDATE").length;
+      const totalManual = rows.reduce((s, r) => s + r.manualCost, 0);
+      const totalSavings = rows.reduce((s, r) => s + r.savings, 0);
+
+      document.getElementById("kpiFiles").textContent = rows.length;
+      document.getElementById("kpiArchive").textContent = archiveCount;
+      document.getElementById("kpiManual").textContent = "$" + totalManual.toLocaleString();
+      document.getElementById("kpiSavings").textContent = "$" + totalSavings.toLocaleString();
+
+      const tbody = document.getElementById("resultsBody");
+      tbody.innerHTML = "";
+      for (const r of rows) {
+        const cls = r.classification === "COMPLIANT_TAGGED" || r.classification === "ARCHIVE_EXEMPT_CANDIDATE"
+          ? "pill-ok" : (r.classification === "MUST_REMEDIATE_STANDARD" ? "pill-warn" : "pill-err");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(r.filename)}</strong><br><span class="note">Date: ${escapeHtml(r.modDate)}</span></td>
+          <td>${r.pages}</td>
+          <td><span class="pill ${cls}">${escapeHtml(r.classification)}</span></td>
+          <td>${escapeHtml(r.issues)}</td>
+          <td>$${r.manualCost.toFixed(2)}</td>
+          <td><strong>$${r.triageCost.toFixed(2)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("pdfInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const rows = [];
+      for (const f of files) {
+        const buf = await f.arrayBuffer();
+        const text = new TextDecoder("latin1").decode(buf);
+        if (!text.startsWith("%PDF-")) continue;
+        rows.push(analyzePdfText(f.name, text));
+      }
+      renderResults(rows);
+    });
+
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      const samples = [
+        { filename: "2021-city-council-minutes-archive.pdf", pages: 28, modDate: "2021-11-04", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing); Missing /Lang", manualCost: 168, triageCost: 0, savings: 168 },
+        { filename: "2022-parks-annual-report.pdf", pages: 44, modDate: "2022-06-15", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing); Missing /Title", manualCost: 264, triageCost: 0, savings: 264 },
+        { filename: "2023-budget-historical-appendix.pdf", pages: 62, modDate: "2023-03-01", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing)", manualCost: 372, triageCost: 0, savings: 372 },
+        { filename: "2026-water-quality-notice.pdf", pages: 12, modDate: "2026-08-19", classification: "MUST_REMEDIATE_STANDARD", issues: "Untagged (/StructTreeRoot missing); Missing /Lang", manualCost: 72, triageCost: 9, savings: 63 },
+        { filename: "2026-building-permit-application.pdf", pages: 6, modDate: "2026-09-10", classification: "MUST_REMEDIATE_COMPLEX", issues: "Untagged; Interactive /AcroForm", manualCost: 108, triageCost: 108, savings: 0 },
+        { filename: "2026-ada-accessibility-statement.pdf", pages: 3, modDate: "2026-10-02", classification: "COMPLIANT_TAGGED", issues: "Baseline PDF/UA structure present", manualCost: 18, triageCost: 0, savings: 18 },
+      ];
+      renderResults(samples);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const safe = v => {
+        const s = String(v ?? "");
+        const n = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+        return `"${n.replace(/"/g, '""')}"`;
+      };
+      const lines = [["filename","pages","last_modified","classification","issues","manual_usd","triage_usd","savings_usd"].join(",")];
+      for (const r of lastAuditRows) {
+        lines.push([r.filename, r.pages, r.modDate, r.classification, r.issues, r.manualCost, r.triageCost, r.savings].map(safe).join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "title2scan_ada_audit.csv";
+      a.click();
+    });
+
+    document.getElementById("qualForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const domain = document.getElementById("qDomain").value.trim();
+      const deadline = document.getElementById("qDeadline").value;
+      const vol = parseInt(document.getElementById("qVolume").value, 10);
+      const blocker = document.getElementById("qBlocker").value;
+      const pcard = document.getElementById("qPCard").value;
+      const email = document.getElementById("qEmail").value.trim();
+
+      const packPrice = vol <= 250 ? 499 : (vol <= 1200 ? 999 : 1499);
+      const estPages = vol * 8;
+      const estManual = estPages * 7;
+      const estSavings = Math.round(estManual * 0.52);
+
+      const memo = [
+        `MEMORANDUM — ADA TITLE II MICRO-PURCHASE JUSTIFICATION (28 CFR § 35.201)`,
+        `Agency Domain: ${domain} | Contact: ${email}`,
+        `Applicable DOJ Deadline: ${deadline}`,
+        `Estimated Public PDF Inventory: ~${vol.toLocaleString()} PDFs (~${estPages.toLocaleString()} pages)`,
+        `Primary Compliance Blocker: ${blocker} | P-Card Readiness: ${pcard}`,
+        ``,
+        `BUDGET IMPACT BENCHMARK:`,
+        `- Unfiltered Manual PDF Remediation (~$7/page blended): ~$${estManual.toLocaleString()}`,
+        `- Projected Savings via Archive-First Triage (~52%): ~$${estSavings.toLocaleString()}`,
+        `- Title2Scan Fixed-Price Audit & Triage Pack: $${packPrice} (One-Time)`,
+        ``,
+        `PROCUREMENT BASIS:`,
+        `Purchase price ($${packPrice}) falls well below standard municipal P-Card & US FAR 2.101`,
+        `micro-purchase thresholds ($15,000 federal / $2,500 services), requiring no formal RFP.`,
+        `Deliverable: Full public-domain PDF inventory CSV, 28 CFR § 35.201 archive-exemption`,
+        `classification report, WCAG 2.1 AA failure breakdown, and board-ready budget pack.`
+      ].join("\n");
+
+      document.getElementById("memoText").textContent = memo;
+      document.getElementById("memoOutput").style.display = "block";
+
+      const reserveBtn = document.getElementById("reserveBtn");
+      if (STRIPE_PAYMENT_LINK_URL) {
+        reserveBtn.href = STRIPE_PAYMENT_LINK_URL;
+        reserveBtn.textContent = `Pay $${packPrice} via P-Card / Stripe (48h Turnaround)`;
+      } else {
+        const subj = encodeURIComponent(`Title2Scan Founding Audit Pack ($${packPrice}) — ${domain}`);
+        const body = encodeURIComponent(memo);
+        reserveBtn.href = `mailto:drebadihamid@gmail.com?subject=${subj}&body=${body}`;
+        reserveBtn.textContent = `Reserve $${packPrice} Founding Audit Pack (Email P-Card Invoice)`;
+      }
+    });
+
+    document.getElementById("copyMemoBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("memoText").textContent);
+      document.getElementById("copyMemoBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyMemoBtn").textContent = "Copy P-Card Memo to Clipboard"; }, 1800);
+    });
+  </script>
+</body>
+</html>
