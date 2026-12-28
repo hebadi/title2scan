@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="uzP6S1J9LeWHHU1JW3nwm_n1xV-GlM29tNDCBjr0N1s" />
   <title>Title2Scan — ADA Title II PDF Inventory &amp; 28 CFR § 35.201 Archive-Exemption Scorecard</title>
-  <meta name="description" content="Free browser-local ADA Title II PDF accessibility scanner and 28 CFR § 35.201 archive-exemption savings calculator ahead of the April 26, 2027 DOJ deadline." />
+  <meta name="description" content="Free browser-local ADA Title II PDF accessibility scanner and 28 CFR § 35.201 archive-exemption savings calculator ahead of the April 26, 2027 DOJ deadline. Now v1.1 with AcroForm precedence, signed re-upload date-conflict review, and explicit reason codes." />
   <link rel="canonical" href="https://hebadi.github.io/title2scan/" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Title2Scan",
+    "softwareVersion": "1.1",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web Browser",
     "url": "https://hebadi.github.io/title2scan/",
@@ -46,10 +47,10 @@
       },
       {
         "@type": "Question",
-        "name": "Can municipalities purchase Title2Scan without a formal RFP?",
+        "name": "How does Title2Scan handle fillable permits and signed re-uploaded board minutes?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Title2Scan fixed-price packs ($499 to $1,499) fall well below US FAR 2.101 micro-purchase thresholds ($15,000 federal / $2,500 services) and typical municipal P-Card limits, and include an auto-generated procurement justification memo."
+          "text": "Title2Scan v1.1 enforces strict triage precedence: any PDF with interactive /AcroForm fields is classified ACTIVE_FORM_MUST_REMEDIATE (never archived, regardless of filename hints). Scanned minutes or agendas with archival hints but a recent ModDate (signed/re-uploaded) are isolated as ARCHIVE_CANDIDATE_MANUAL_REVIEW with DATE_CONFLICT reason codes and never auto-zeroed to $0."
         }
       },
       {
@@ -57,7 +58,7 @@
         "name": "Does the free browser scanner upload our agency PDFs to external servers?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. The browser scanner inspects PDF structure (/StructTreeRoot, /Marked, /Lang, /Title, /Font vs. image-only scan, /AcroForm, and dates) 100% locally in JavaScript. Zero files leave your device."
+          "text": "No. The browser scanner inspects PDF structure (/StructTreeRoot, /Marked, /Lang, /Title, /Font vs. image-only scan, /AcroForm, /Sig, CreationDate, and ModDate) 100% locally in JavaScript. Zero files leave your device."
         }
       }
     ]
@@ -76,6 +77,8 @@
       --ok-ink: #166534;
       --warn-bg: #fef3c7;
       --warn-ink: #92400e;
+      --review-bg: #ffedd5;
+      --review-ink: #9a3412;
       --err-bg: #fee2e2;
       --err-ink: #991b1b;
     }
@@ -94,7 +97,7 @@
       padding: 0.7rem 1.25rem;
     }
     .topbar-inner {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -111,7 +114,7 @@
       padding: 2rem 1.25rem;
       border-bottom: 4px solid var(--accent);
     }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 1.25rem; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
     .badge {
       display: inline-block;
       background: #1e40af;
@@ -124,7 +127,7 @@
       text-transform: uppercase;
     }
     h1 { margin: 0.75rem 0 0.5rem; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; }
-    .subtitle { color: #cbd5e1; max-width: 780px; margin: 0; font-size: 1.05rem; }
+    .subtitle { color: #cbd5e1; max-width: 820px; margin: 0; font-size: 1.05rem; }
     main { padding: 2rem 0 4rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
     .card {
@@ -170,17 +173,30 @@
       background: #f1f5f9;
       margin-bottom: 1rem;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.85rem; margin: 1rem 0; }
     .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; background: #f8fafc; }
-    .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
-    .kpi .lbl { font-size: 0.82rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.75rem; }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; color: var(--ink); }
+    .kpi .lbl { font-size: 0.8rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.75rem; }
     th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: #f1f5f9; font-weight: 700; }
-    .pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem; }
+    .pill { display: inline-block; padding: 0.16rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.75rem; }
     .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
     .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-review { background: var(--review-bg); color: var(--review-ink); }
     .pill-err { background: var(--err-bg); color: var(--err-ink); }
+    .code-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 0.1rem 0.38rem;
+      border-radius: 3px;
+      margin: 0.12rem 0.2rem 0.12rem 0;
+    }
+    .code-tag-alert { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .code-tag-review { background: #ffedd5; color: #9a3412; font-weight: 700; }
     .note { font-size: 0.86rem; color: var(--muted); }
     .callout {
       border-left: 4px solid var(--accent);
@@ -203,9 +219,10 @@
 <body>
   <nav class="topbar" aria-label="Primary Navigation">
     <div class="topbar-inner">
-      <a href="index.html">Title2Scan</a>
+      <a href="index.html">Title2Scan v1.1</a>
       <div class="nav-links">
         <a href="#scanner-heading">Free PDF Scanner</a>
+        <a href="#sample-intake">Sanitized Sample Intake</a>
         <a href="#qual-heading">P-Card Audit Pack ($499)</a>
         <a href="28-cfr-35-201-archive-guide.html">28 CFR § 35.201 Archive Guide</a>
         <a href="privacy.html">Privacy &amp; Zero-Upload</a>
@@ -215,11 +232,12 @@
 
   <header>
     <div class="wrap">
-      <span class="badge">ADA Title II Deadline: April 26, 2027 (50K+ Pop) · April 26, 2028 (&lt;50K Pop)</span>
+      <span class="badge">v1.1 · ADA Title II Deadline: April 26, 2027 (50K+ Pop) · April 26, 2028 (&lt;50K Pop)</span>
       <h1>Title2Scan: Cut Your Municipal PDF Remediation Bill 40%–60% Before Spending $1 on Manual Vendors</h1>
       <p class="subtitle">
         100% deterministic, browser-local PDF/UA structural scanner &amp; <strong>28 CFR § 35.201 Archive-Exemption Triage Engine</strong>.
-        Inspect real PDFs directly in your browser (zero files uploaded) and generate a board-ready compliance budget report.
+        Now with strict <strong>/AcroForm active-form precedence</strong>, <strong>signed re-upload Date-Conflict isolation</strong>,
+        and machine-readable reason codes + confidence scores in both UI and CSV.
       </p>
     </div>
   </header>
@@ -230,40 +248,59 @@
       <h2 id="scanner-heading">1. Free Browser-Local PDF Structural Inspector (Zero Files Leave Your Device)</h2>
       <p class="note">
         Drop any public municipal or university PDFs below. Title2Scan inspects <code>/StructTreeRoot</code>, <code>/Marked</code>,
-        <code>/Lang</code>, <code>/Title</code>, <code>/Font</code> vs. image-only scans, <code>/AcroForm</code>, and modification dates
-        locally in JavaScript, then applies the <strong>28 CFR § 35.201</strong> archival-exemption filter.
+        <code>/Lang</code>, <code>/Title</code>, <code>/Font</code> vs. image-only scans, <code>/AcroForm</code>, <code>/Sig</code>,
+        and <code>CreationDate</code>/<code>ModDate</code> vs. content year hints locally in JavaScript:
       </p>
+      <ul class="note" style="margin-top:0.25rem;">
+        <li><strong>Fillable Permits (<code>/AcroForm</code>):</strong> Always classified <code>ACTIVE_FORM_MUST_REMEDIATE</code> — never auto-archived regardless of archive hints.</li>
+        <li><strong>Signed / Re-Uploaded Minutes (<code>DATE_CONFLICT</code>):</strong> Scanned minutes/agendas with pre-2025 hints but a recent <code>ModDate</code> are isolated as <code>ARCHIVE_CANDIDATE_MANUAL_REVIEW</code> (conservatively retaining manual budget, never auto-<code>$0</code>).</li>
+      </ul>
       <div class="dropzone">
         <label for="pdfInput">Select one or more PDF files to audit locally</label>
         <input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple style="max-width:360px;margin:0.5rem auto;" />
         <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:0.5rem;">
-          <button type="button" id="loadSampleBtn" class="secondary">Load Sample 6-PDF Municipal Batch</button>
-          <button type="button" id="exportCsvBtn" class="secondary" disabled>Export Audit CSV</button>
+          <button type="button" id="loadSampleBtn" class="secondary">Load Sample 7-PDF Municipal Batch (Incl. Edge Cases)</button>
+          <button type="button" id="exportCsvBtn" class="secondary" disabled>Export Audit CSV (With Reason Codes)</button>
         </div>
       </div>
 
       <div id="scanResults" role="status" aria-live="polite" style="display:none;">
         <div class="kpi-grid">
           <div class="kpi"><div class="val" id="kpiFiles">0</div><div class="lbl">PDFs Audited</div></div>
-          <div class="kpi"><div class="val" id="kpiArchive">0</div><div class="lbl">28 CFR § 35.201 Archive Candidates ($0)</div></div>
+          <div class="kpi"><div class="val" id="kpiArchive">0</div><div class="lbl">Clean Archive Candidates ($0)</div></div>
+          <div class="kpi"><div class="val" id="kpiReview" style="color:#9a3412;">0</div><div class="lbl">Date-Conflict Manual Review</div></div>
           <div class="kpi"><div class="val" id="kpiManual">$0</div><div class="lbl">Est. Manual Vendor Quote ($6–$18/pg)</div></div>
-          <div class="kpi"><div class="val" id="kpiSavings" style="color:#166534;">$0</div><div class="lbl">Est. Savings via Archive-First Triage</div></div>
+          <div class="kpi"><div class="val" id="kpiSavings" style="color:#166534;">$0</div><div class="lbl">Conservative Triage Savings</div></div>
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Document</th>
+                <th>Document &amp; Date Signals</th>
                 <th>Pages</th>
-                <th>Classification</th>
-                <th>Structural Findings</th>
+                <th>Triage Bucket &amp; Confidence</th>
+                <th>Reason Codes &amp; Structural Findings</th>
                 <th>Manual Quote</th>
-                <th>Archive-First Cost</th>
+                <th>Triage Cost</th>
               </tr>
             </thead>
             <tbody id="resultsBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- SANITIZED SAMPLE INTAKE FOR MUNICIPAL EDGE CASES -->
+    <section class="card" id="sample-intake" aria-labelledby="intake-heading">
+      <h2 id="intake-heading">Edge-Case Testing: Submit a Sanitized / Redacted Sample PDF</h2>
+      <p class="note">
+        Have tricky clerk packets — like signed re-uploaded board minutes, hybrid scanned-plus-OCR agendas, or multi-page fillable building permits?
+        First test them 100% locally in the scanner above (zero upload). If a file misclassifies or needs a custom agency rule, share a
+        <strong>public or redacted/sanitized sample</strong> (zero PII / zero exempt records) so we can add a regression test:
+      </p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+        <a id="sampleIntakeMailto" href="mailto:drebadihamid@gmail.com?subject=Title2Scan%20Sanitized%20Sample%20PDF%20Edge%20Case&body=Agency%20type%20(city%2Fcounty%2Fdistrict%2Fhigher-ed)%3A%0ADocument%20type%20(e.g.%20signed%20re-uploaded%20minutes%2C%20fillable%20permit)%3A%0AExpected%20triage%20bucket%3A%0AObserved%20classification%20%26%20reason%20codes%3A%0A%0A%5BAttach%20public%20or%20redacted%20sanitized%20PDF%20with%20zero%20PII%5D" style="display:inline-block;padding:0.65rem 1.05rem;background:var(--accent);color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">Email Sanitized Sample PDF / Edge-Case Report →</a>
+        <a href="https://github.com/hebadi/title2scan/issues/new?title=Edge-case%20classification%20sample&body=Document%20type%20(e.g.%20signed%20minutes%2C%20fillable%20permit)%3A%0AObserved%20classification%20%26%20reason%20codes%3A%0AExpected%20classification%3A%0A%0A(Please%20only%20link%20public%20or%20redacted%20sanitized%20PDFs)" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:0.65rem 1.05rem;background:#e2e8f0;color:var(--ink);text-decoration:none;border-radius:6px;font-weight:600;">Open Public Edge-Case Issue on GitHub →</a>
       </div>
     </section>
 
@@ -334,8 +371,8 @@
       <div class="card">
         <h2>Surface 2: Deterministic Methodology &amp; Privacy</h2>
         <ul>
-          <li><strong>Standards Checked:</strong> ISO 14289-1 (PDF/UA) structural tree (<code>/StructTreeRoot</code>, <code>/Marked true</code>), WCAG 2.1 AA metadata (<code>/Lang</code>, <code>/Title</code>), text-layer vs. image-only scan detection, and <code>/AcroForm</code> complexity flags.</li>
-          <li><strong>Legal Archival Filter:</strong> Flags legacy reference files eligible for the <a href="28-cfr-35-201-archive-guide.html"><strong>28 CFR § 35.201</strong> archived web content exception</a> (cutting remediation scope 40%–60%).</li>
+          <li><strong>Standards Checked:</strong> ISO 14289-1 (PDF/UA) structural tree (<code>/StructTreeRoot</code>, <code>/Marked true</code>), WCAG 2.1 AA metadata (<code>/Lang</code>, <code>/Title</code>), text-layer vs. image-only scan detection, <code>/AcroForm</code> active-form precedence, and <code>/Sig</code> + <code>ModDate</code> vs. content-year conflict detection.</li>
+          <li><strong>Conservative Legal Archival Filter:</strong> Flags clean legacy reference files eligible for the <a href="28-cfr-35-201-archive-guide.html"><strong>28 CFR § 35.201</strong> archived web content exception</a> while routing signed/re-uploaded date conflicts to manual clerk review (never auto-<code>$0</code>).</li>
           <li><strong>Zero-Storage Privacy:</strong> The browser scanner never uploads your files; full-domain crawls inspect only publicly linked URLs and auto-purge scratch files after ZIP delivery. See <a href="privacy.html">Privacy &amp; Zero-Upload Architecture</a>.</li>
           <li><strong>Strict Scope Clarity:</strong> Software-delivered inventory, archive triage, compliance budget pack, and automated structural tagging of standard digital PDFs. Complex scanned forms are isolated for targeted human review.</li>
         </ul>
@@ -366,19 +403,37 @@
   </main>
 
   <footer>
-    Title2Scan · Deterministic ADA Title II Compliance Triage · <a href="28-cfr-35-201-archive-guide.html">28 CFR § 35.201 Guide</a> · <a href="privacy.html">Privacy Policy</a> · Informational technical audit aligned with WCAG 2.1 AA (not legal advice).
+    Title2Scan v1.1 · Deterministic ADA Title II Compliance Triage · <a href="28-cfr-35-201-archive-guide.html">28 CFR § 35.201 Guide</a> · <a href="privacy.html">Privacy Policy</a> · Informational technical audit aligned with WCAG 2.1 AA (not legal advice).
   </footer>
 
   <script>
     const STRIPE_PAYMENT_LINK_URL = "https://buy.stripe.com/00w00j9ZWbmx4JG4F5eEo00";
-    const ARCHIVE_HINTS = ["archive","minutes","agenda","historical","newsletter","annual-report","annual_report","2019","2020","2021","2022","2023","2024","legacy"];
-    const ACTIVE_HINTS = ["application","permit","enrollment","register","ballot","tax-form","utility-bill","intake"];
+    const ARCHIVE_HINTS = ["archive","minutes","agenda","historical","newsletter","annual-report","annual_report","2018","2019","2020","2021","2022","2023","2024","legacy","past-","old-"];
+    const ACTIVE_HINTS = ["application","permit","enrollment","register","ballot","tax-form","utility-bill","request-form","intake"];
+    const REUPLOAD_HINTS = ["signed","reupload","re-upload","re_upload","executed","approved-signed","certified-copy"];
+    const LEGACY_CUTOFF = "2025-01-01";
     let lastAuditRows = [];
 
-    function parsePdfDate(text) {
-      const m = text.match(/\/(?:ModDate|CreationDate)\s*\(D:(\d{4})(\d{2})?(\d{2})?/);
+    function parseNamedPdfDate(text, fieldName) {
+      const rx = new RegExp(`\\/${fieldName}\\s*\\(D:(\\d{4})(\\d{2})?(\\d{2})?`);
+      const m = text.match(rx);
       if (!m) return null;
       return `${m[1]}-${m[2] || "01"}-${m[3] || "01"}`;
+    }
+
+    function extractContentYears(filename, titleText, creationDate) {
+      const years = new Set();
+      const rx = /(?:^|[^\d])(199\d|20[0-2]\d)(?:$|[^\d])/g;
+      for (const src of [filename || "", titleText || ""]) {
+        let m;
+        while ((m = rx.exec(src)) !== null) {
+          years.add(m[1]);
+        }
+      }
+      if (creationDate && /^\d{4}/.test(creationDate)) {
+        years.add(creationDate.slice(0, 4));
+      }
+      return Array.from(years).sort();
     }
 
     function analyzePdfText(filename, rawText) {
@@ -387,12 +442,18 @@
       const hasStructTree = /\/StructTreeRoot\b/.test(rawText);
       const isMarked = /\/Marked\s+true\b/i.test(rawText);
       const hasLang = /\/Lang\s*\([^)]+\)/.test(rawText);
-      const hasTitle = /\/Title\s*\([^)]+\)/.test(rawText);
+      const titleMatch = rawText.match(/\/Title\s*\(([^)]+)\)/);
+      const hasTitle = Boolean(titleMatch);
+      const titleText = titleMatch ? titleMatch[1] : "";
       const hasFonts = /\/Font\b|\/BaseFont\b/.test(rawText);
       const hasImages = /\/Subtype\s*\/Image\b/.test(rawText);
       const hasAcroForm = /\/AcroForm\b/.test(rawText);
+      const hasSig = /\/Type\s*\/Sig\b|\/ByteRange\b|\/DocMDP\b/.test(rawText);
       const isScanned = hasImages && !hasFonts;
-      const modDate = parsePdfDate(rawText);
+
+      const modDate = parseNamedPdfDate(rawText, "ModDate");
+      const creationDate = parseNamedPdfDate(rawText, "CreationDate");
+      const effectiveDate = modDate || creationDate;
 
       const issues = [];
       if (isEncrypted) issues.push("Encrypted PDF");
@@ -402,31 +463,76 @@
       if (isScanned) issues.push("Image-only scan (no text layer)");
       if (hasAcroForm) issues.push("Interactive /AcroForm");
 
-      const lower = filename.toLowerCase();
+      const lower = `${filename} ${titleText}`.toLowerCase();
       const archiveHint = ARCHIVE_HINTS.some(h => lower.includes(h));
       const activeHint = ACTIVE_HINTS.some(h => lower.includes(h));
-      const legacyDate = modDate && modDate < "2025-01-01";
+      const reuploadHint = hasSig || REUPLOAD_HINTS.some(h => lower.includes(h));
+
+      const contentDateHints = extractContentYears(filename, titleText, creationDate);
+      const hasLegacyContentYear = contentDateHints.some(y => parseInt(y, 10) < 2025);
+      const recentModDate = Boolean(modDate && modDate >= LEGACY_CUTOFF);
+      const legacyDate = Boolean(effectiveDate && effectiveDate < LEGACY_CUTOFF);
+      const dateConflict = recentModDate && (archiveHint || hasLegacyContentYear);
+
+      const reasonCodes = [];
+      if (hasAcroForm) reasonCodes.push("ACROFORM_ACTIVE");
+      if (isScanned) reasonCodes.push("SCANNED_IMAGE_ONLY");
+      if (isEncrypted) reasonCodes.push("ENCRYPTED_PDF");
+      if (archiveHint) reasonCodes.push("ARCHIVE_HINT");
+      if (activeHint) reasonCodes.push("ACTIVE_TRANSACTION_HINT");
+      if (hasLegacyContentYear) reasonCodes.push("LEGACY_CONTENT_YEAR");
+      if (legacyDate) reasonCodes.push("LEGACY_MOD_DATE");
+      if (recentModDate) reasonCodes.push("RECENT_MOD_DATE");
+      if (dateConflict) reasonCodes.push("DATE_CONFLICT");
+      if (reuploadHint) reasonCodes.push("SIGNED_OR_REUPLOADED");
+      if (!hasStructTree || !isMarked) reasonCodes.push("UNTAGGED_STRUCTURE");
+      if (!hasLang) reasonCodes.push("MISSING_LANG");
+      if (!hasTitle) reasonCodes.push("MISSING_TITLE");
 
       const manualRate = (isScanned || hasAcroForm) ? 18 : 6;
       const manualCost = pages * manualRate;
 
       let classification = "MUST_REMEDIATE_STANDARD";
+      let confidence = "HIGH";
       let triageCost = +(pages * 0.75).toFixed(2);
-      if (issues.length === 0) {
+
+      if (hasAcroForm) {
+        classification = "ACTIVE_FORM_MUST_REMEDIATE";
+        confidence = "HIGH";
+        triageCost = manualCost;
+      } else if (issues.length === 0) {
         classification = "COMPLIANT_TAGGED";
+        confidence = "HIGH";
+        reasonCodes.push("PDF_UA_BASELINE_PASS");
         triageCost = 0;
-      } else if ((archiveHint || legacyDate) && !activeHint && !hasAcroForm) {
+      } else if (dateConflict && !activeHint) {
+        classification = "ARCHIVE_CANDIDATE_MANUAL_REVIEW";
+        confidence = "LOW";
+        triageCost = manualCost; // Conservative: never auto-$0 on date conflict
+      } else if ((archiveHint || legacyDate) && !activeHint) {
         classification = "ARCHIVE_EXEMPT_CANDIDATE";
+        confidence = (archiveHint && legacyDate) ? "HIGH" : "MEDIUM";
         triageCost = 0;
-      } else if (isScanned || hasAcroForm || isEncrypted) {
+      } else if (isScanned || isEncrypted) {
         classification = "MUST_REMEDIATE_COMPLEX";
+        confidence = "HIGH";
         triageCost = manualCost;
       }
 
       return {
-        filename, pages, modDate: modDate || "Unknown", classification,
+        filename,
+        pages,
+        modDate: effectiveDate || "Unknown",
+        creationDate: creationDate || "",
+        contentDateHints,
+        dateConflict,
+        classification,
+        confidence,
+        reasonCodes,
         issues: issues.length ? issues.join("; ") : "Baseline PDF/UA structure present",
-        manualCost, triageCost, savings: +(manualCost - triageCost).toFixed(2)
+        manualCost,
+        triageCost,
+        savings: +(manualCost - triageCost).toFixed(2)
       };
     }
 
@@ -434,30 +540,62 @@
       return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function pillClassFor(classification) {
+      if (classification === "COMPLIANT_TAGGED" || classification === "ARCHIVE_EXEMPT_CANDIDATE") return "pill-ok";
+      if (classification === "ARCHIVE_CANDIDATE_MANUAL_REVIEW") return "pill-review";
+      if (classification === "MUST_REMEDIATE_STANDARD") return "pill-warn";
+      return "pill-err";
+    }
+
+    function renderReasonPills(codes) {
+      return (codes || []).map(code => {
+        const cls = (code === "ACROFORM_ACTIVE" || code === "SCANNED_IMAGE_ONLY" || code === "ENCRYPTED_PDF")
+          ? "code-tag code-tag-alert"
+          : (code === "DATE_CONFLICT" || code === "SIGNED_OR_REUPLOADED" ? "code-tag code-tag-review" : "code-tag");
+        return `<span class="${cls}">${escapeHtml(code)}</span>`;
+      }).join("");
+    }
+
     function renderResults(rows) {
       lastAuditRows = rows;
       document.getElementById("scanResults").style.display = "block";
       document.getElementById("exportCsvBtn").disabled = rows.length === 0;
       const archiveCount = rows.filter(r => r.classification === "ARCHIVE_EXEMPT_CANDIDATE").length;
+      const reviewCount = rows.filter(r => r.classification === "ARCHIVE_CANDIDATE_MANUAL_REVIEW").length;
       const totalManual = rows.reduce((s, r) => s + r.manualCost, 0);
       const totalSavings = rows.reduce((s, r) => s + r.savings, 0);
 
       document.getElementById("kpiFiles").textContent = rows.length;
       document.getElementById("kpiArchive").textContent = archiveCount;
+      document.getElementById("kpiReview").textContent = reviewCount;
       document.getElementById("kpiManual").textContent = "$" + totalManual.toLocaleString();
       document.getElementById("kpiSavings").textContent = "$" + totalSavings.toLocaleString();
 
       const tbody = document.getElementById("resultsBody");
       tbody.innerHTML = "";
       for (const r of rows) {
-        const cls = r.classification === "COMPLIANT_TAGGED" || r.classification === "ARCHIVE_EXEMPT_CANDIDATE"
-          ? "pill-ok" : (r.classification === "MUST_REMEDIATE_STANDARD" ? "pill-warn" : "pill-err");
+        const cls = pillClassFor(r.classification);
+        const hintsText = (r.contentDateHints && r.contentDateHints.length)
+          ? `Content/Filename Years: ${r.contentDateHints.join(", ")}`
+          : "Content Years: none";
+        const conflictBadge = r.dateConflict
+          ? `<br><span class="code-tag code-tag-review">DATE CONFLICT: ${escapeHtml(r.contentDateHints.join(",") || "archive")} vs ModDate ${escapeHtml(r.modDate)}</span>`
+          : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(r.filename)}</strong><br><span class="note">Date: ${escapeHtml(r.modDate)}</span></td>
+          <td>
+            <strong>${escapeHtml(r.filename)}</strong><br>
+            <span class="note">ModDate: ${escapeHtml(r.modDate)} · ${escapeHtml(hintsText)}</span>${conflictBadge}
+          </td>
           <td>${r.pages}</td>
-          <td><span class="pill ${cls}">${escapeHtml(r.classification)}</span></td>
-          <td>${escapeHtml(r.issues)}</td>
+          <td>
+            <span class="pill ${cls}">${escapeHtml(r.classification)}</span><br>
+            <span class="note">Confidence: <strong>${escapeHtml(r.confidence || "HIGH")}</strong></span>
+          </td>
+          <td>
+            <div>${renderReasonPills(r.reasonCodes)}</div>
+            <div class="note" style="margin-top:0.25rem;">${escapeHtml(r.issues)}</div>
+          </td>
           <td>$${r.manualCost.toFixed(2)}</td>
           <td><strong>$${r.triageCost.toFixed(2)}</strong></td>
         `;
@@ -480,12 +618,69 @@
 
     document.getElementById("loadSampleBtn").addEventListener("click", () => {
       const samples = [
-        { filename: "2021-city-council-minutes-archive.pdf", pages: 28, modDate: "2021-11-04", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing); Missing /Lang", manualCost: 168, triageCost: 0, savings: 168 },
-        { filename: "2022-parks-annual-report.pdf", pages: 44, modDate: "2022-06-15", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing); Missing /Title", manualCost: 264, triageCost: 0, savings: 264 },
-        { filename: "2023-budget-historical-appendix.pdf", pages: 62, modDate: "2023-03-01", classification: "ARCHIVE_EXEMPT_CANDIDATE", issues: "Untagged (/StructTreeRoot missing)", manualCost: 372, triageCost: 0, savings: 372 },
-        { filename: "2026-water-quality-notice.pdf", pages: 12, modDate: "2026-08-19", classification: "MUST_REMEDIATE_STANDARD", issues: "Untagged (/StructTreeRoot missing); Missing /Lang", manualCost: 72, triageCost: 9, savings: 63 },
-        { filename: "2026-building-permit-application.pdf", pages: 6, modDate: "2026-09-10", classification: "MUST_REMEDIATE_COMPLEX", issues: "Untagged; Interactive /AcroForm", manualCost: 108, triageCost: 108, savings: 0 },
-        { filename: "2026-ada-accessibility-statement.pdf", pages: 3, modDate: "2026-10-02", classification: "COMPLIANT_TAGGED", issues: "Baseline PDF/UA structure present", manualCost: 18, triageCost: 0, savings: 18 },
+        {
+          filename: "2021-city-council-minutes-archive.pdf",
+          pages: 28, modDate: "2021-11-04", creationDate: "2021-11-04",
+          contentDateHints: ["2021"], dateConflict: false,
+          classification: "ARCHIVE_EXEMPT_CANDIDATE", confidence: "HIGH",
+          reasonCodes: ["ARCHIVE_HINT","LEGACY_CONTENT_YEAR","LEGACY_MOD_DATE","UNTAGGED_STRUCTURE","MISSING_LANG"],
+          issues: "Untagged (/StructTreeRoot missing); Missing /Lang",
+          manualCost: 168, triageCost: 0, savings: 168
+        },
+        {
+          filename: "2021-board-minutes-signed-reupload.pdf",
+          pages: 14, modDate: "2026-08-14", creationDate: "2021-05-12",
+          contentDateHints: ["2021"], dateConflict: true,
+          classification: "ARCHIVE_CANDIDATE_MANUAL_REVIEW", confidence: "LOW",
+          reasonCodes: ["SCANNED_IMAGE_ONLY","ARCHIVE_HINT","LEGACY_CONTENT_YEAR","RECENT_MOD_DATE","DATE_CONFLICT","SIGNED_OR_REUPLOADED","UNTAGGED_STRUCTURE"],
+          issues: "Untagged (/StructTreeRoot missing); Image-only scan (no text layer); ModDate 2026-08-14 conflicts with 2021 content hint — not auto-$0",
+          manualCost: 252, triageCost: 252, savings: 0
+        },
+        {
+          filename: "2022-archive-building-permit-fillable.pdf",
+          pages: 6, modDate: "2022-03-10", creationDate: "2022-03-10",
+          contentDateHints: ["2022"], dateConflict: false,
+          classification: "ACTIVE_FORM_MUST_REMEDIATE", confidence: "HIGH",
+          reasonCodes: ["ACROFORM_ACTIVE","ARCHIVE_HINT","ACTIVE_TRANSACTION_HINT","LEGACY_CONTENT_YEAR","LEGACY_MOD_DATE","UNTAGGED_STRUCTURE"],
+          issues: "Interactive /AcroForm (overrides archive hints — never auto-archived); Untagged",
+          manualCost: 108, triageCost: 108, savings: 0
+        },
+        {
+          filename: "2022-parks-annual-report.pdf",
+          pages: 44, modDate: "2022-06-15", creationDate: "2022-06-15",
+          contentDateHints: ["2022"], dateConflict: false,
+          classification: "ARCHIVE_EXEMPT_CANDIDATE", confidence: "HIGH",
+          reasonCodes: ["ARCHIVE_HINT","LEGACY_CONTENT_YEAR","LEGACY_MOD_DATE","UNTAGGED_STRUCTURE","MISSING_TITLE"],
+          issues: "Untagged (/StructTreeRoot missing); Missing /Title",
+          manualCost: 264, triageCost: 0, savings: 264
+        },
+        {
+          filename: "2023-budget-historical-appendix.pdf",
+          pages: 62, modDate: "2023-03-01", creationDate: "2023-03-01",
+          contentDateHints: ["2023"], dateConflict: false,
+          classification: "ARCHIVE_EXEMPT_CANDIDATE", confidence: "HIGH",
+          reasonCodes: ["ARCHIVE_HINT","LEGACY_CONTENT_YEAR","LEGACY_MOD_DATE","UNTAGGED_STRUCTURE"],
+          issues: "Untagged (/StructTreeRoot missing)",
+          manualCost: 372, triageCost: 0, savings: 372
+        },
+        {
+          filename: "2026-water-quality-notice.pdf",
+          pages: 12, modDate: "2026-08-19", creationDate: "2026-08-19",
+          contentDateHints: ["2026"], dateConflict: false,
+          classification: "MUST_REMEDIATE_STANDARD", confidence: "HIGH",
+          reasonCodes: ["RECENT_MOD_DATE","UNTAGGED_STRUCTURE","MISSING_LANG"],
+          issues: "Untagged (/StructTreeRoot missing); Missing /Lang",
+          manualCost: 72, triageCost: 9, savings: 63
+        },
+        {
+          filename: "2026-ada-accessibility-statement.pdf",
+          pages: 3, modDate: "2026-10-02", creationDate: "2026-10-02",
+          contentDateHints: ["2026"], dateConflict: false,
+          classification: "COMPLIANT_TAGGED", confidence: "HIGH",
+          reasonCodes: ["RECENT_MOD_DATE","PDF_UA_BASELINE_PASS"],
+          issues: "Baseline PDF/UA structure present",
+          manualCost: 18, triageCost: 0, savings: 18
+        },
       ];
       renderResults(samples);
     });
@@ -496,14 +691,32 @@
         const n = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
         return `"${n.replace(/"/g, '""')}"`;
       };
-      const lines = [["filename","pages","last_modified","classification","issues","manual_usd","triage_usd","savings_usd"].join(",")];
+      const lines = [[
+        "filename","pages","last_modified","creation_date","content_date_hints",
+        "date_conflict","classification","confidence","reason_codes","issues",
+        "manual_usd","triage_usd","savings_usd"
+      ].join(",")];
       for (const r of lastAuditRows) {
-        lines.push([r.filename, r.pages, r.modDate, r.classification, r.issues, r.manualCost, r.triageCost, r.savings].map(safe).join(","));
+        lines.push([
+          r.filename,
+          r.pages,
+          r.modDate,
+          r.creationDate || "",
+          (r.contentDateHints || []).join(";"),
+          String(Boolean(r.dateConflict)),
+          r.classification,
+          r.confidence || "HIGH",
+          (r.reasonCodes || []).join(";"),
+          r.issues,
+          r.manualCost,
+          r.triageCost,
+          r.savings
+        ].map(safe).join(","));
       }
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "title2scan_ada_audit.csv";
+      a.download = "title2scan_v1_1_ada_audit.csv";
       a.click();
     });
 
@@ -536,8 +749,8 @@
         `PROCUREMENT BASIS:`,
         `Purchase price ($${packPrice}) falls well below standard municipal P-Card & US FAR 2.101`,
         `micro-purchase thresholds ($15,000 federal / $2,500 services), requiring no formal RFP.`,
-        `Deliverable: Full public-domain PDF inventory CSV, 28 CFR § 35.201 archive-exemption`,
-        `classification report, WCAG 2.1 AA failure breakdown, and board-ready budget pack.`
+        `Deliverable: Full public-domain PDF inventory CSV (with reason codes & date-conflict review),`,
+        `28 CFR § 35.201 archive-exemption report, WCAG 2.1 AA breakdown, and board-ready budget pack.`
       ].join("\n");
 
       document.getElementById("memoText").textContent = memo;
