@@ -1,0 +1,21 @@
+# Title2Scan v1.2 — ADA Title II PDF Accessibility & 28 CFR § 35.201 Archive Triage
+
+> 100% browser-local PDF/UA structural scanner and DOJ ADA Title II (`28 CFR § 35.201`) archive-exemption triage engine for US cities, counties, school districts, and public universities ahead of the April 26, 2027 (50K+ pop) and April 26, 2028 (<50K pop) WCAG 2.1 AA deadlines. Zero agency files leave your browser.
+
+## Live Pages
+- **Free Browser-Local PDF Scanner:** https://hebadi.github.io/title2scan/
+- **28 CFR § 35.201 Archive Exemption Guide:** https://hebadi.github.io/title2scan/28-cfr-35-201-archive-guide.html
+- **Privacy & Zero-Upload Architecture:** https://hebadi.github.io/title2scan/privacy.html
+- **Order $499 Founding Full-Domain Audit Pack (P-Card Eligible):** https://buy.stripe.com/00w00j9ZWbmx4JG4F5eEo00
+
+## What Title2Scan Checks Locally (Zero Uploads)
+- PDF/UA tag tree (`/StructTreeRoot`, `/Marked true`), `/Lang`, `/Title`, selectable `/Font` text vs. image-only scans, `/AcroForm` interactive fields, `/Sig` signatures, and `CreationDate`/`ModDate` vs. content year hints.
+- **Strict v1.2 Municipal Triage Guardrails:**
+  1. `ACTIVE_FORM_MUST_REMEDIATE`: Any `/AcroForm` fillable permit/form is NEVER auto-archived.
+  2. `ACTIVE_USE_MANUAL_REVIEW`: Any old scanned PDF with zero `/AcroForm` fields that carries active print-and-fill hints, is linked from an active `/apply` or `/permits` page, or lacks explicit archival document keywords is NEVER auto-archived to `$0`.
+  3. `ARCHIVE_CANDIDATE_MANUAL_REVIEW`: Signed/re-uploaded legacy minutes with a recent `ModDate` flag `DATE_CONFLICT` and conservatively retain manual budget pending clerk review.
+  4. `ARCHIVE_EXEMPT_CANDIDATE`: Clean pre-2025 archival reference files (`minutes`, `agenda`, `annual-report`, `historical`) eligible for `$0` 28 CFR § 35.201 archiving, cutting typical vendor remediation quotes (`$4–$25/page`) by 40%–60%.
+
+## Pricing (Below Municipal P-Card Micro-Purchase Thresholds)
+- Free browser-local inspector + CSV export with machine-readable reason codes and confidence levels.
+- Founding Full-Domain Audit Pack (up to 500 PDFs, 48h delivery): `$499` one-time via Stripe/P-Card (https://buy.stripe.com/00w00j9ZWbmx4JG4F5eEo00).
